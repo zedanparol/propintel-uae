@@ -24,6 +24,7 @@ const GROUPS: { label: string; links: { href: string; label: string }[] }[] = [
       { href: "/valuation", label: "Property Valuation" },
       { href: "/explore/map", label: "Property map" },
       { href: "/#returns", label: "Rental Yield Calculator" },
+      { href: "/portfolio", label: "Portfolio Simulator" },
     ],
   },
   {
@@ -32,7 +33,7 @@ const GROUPS: { label: string; links: { href: string; label: string }[] }[] = [
   },
   {
     label: "Data",
-    links: [{ href: "/#data", label: "Data sources" }],
+    links: [{ href: "/data", label: "Data sources" }],
   },
 ];
 

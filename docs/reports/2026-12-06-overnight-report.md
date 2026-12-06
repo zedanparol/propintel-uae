@@ -447,3 +447,20 @@ The plan and status are in `docs/phase-4-plan.md`.
   temporary PDF link made the browser pane offer a file download; I removed the file straight away.
 - **Screenshots:** `docs/screenshots/app-valuation-no-model.jpg`, `app-valuation-demo.jpg` and
   `app-reports-preview.jpg`.
+
+## Portfolio Simulator, Data Sources page, README (6 December, evening)
+
+- **Portfolio Simulator** (`/portfolio`, `POST /api/v1/investment/portfolio`): up to 10 properties,
+  one shared holding period, a scenario (rent, vacancy, costs, capital growth, interest rate) applied
+  to all of them. Base and scenario totals, cumulative cash-flow chart, per-property table. All
+  figures from the finance engine; limits applied by the scenario are reported per property.
+- **Data Sources** (`/data`, `GET /api/v1/data/sources`): the source register joined with this
+  installation's provenance files and run manifests (rows, period, import date). Sidebar link
+  replaces the old landing-page anchor.
+- **Tests:** 6 new (`tests/unit/test_portfolio.py`); 181 passed, 4 skipped without a database.
+  Frontend `tsc`, `eslint`, `next build` pass.
+- **Screenshots:** `docs/screenshots/readme/` (14 images, production build, 1440x900 at 2x, resized
+  to 2160 px). Market pages shown in the labelled Demo data preview. The PDF report was rendered
+  page by page and checked at full size.
+- **README.md** written: purpose, users, use cases, bringing your own data, setup, architecture,
+  limitations, credits. No licence chosen yet.

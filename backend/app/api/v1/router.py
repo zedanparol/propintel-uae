@@ -4,11 +4,24 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import ai, buildings, economics, health, investment, market, reports, valuation
+from app.api.v1.endpoints import (
+    ai,
+    buildings,
+    data,
+    economics,
+    health,
+    investment,
+    market,
+    portfolio,
+    reports,
+    valuation,
+)
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(health.router)
 api_router.include_router(investment.router)
+api_router.include_router(portfolio.router)
+api_router.include_router(data.router)
 api_router.include_router(buildings.router)
 api_router.include_router(market.router)
 api_router.include_router(valuation.router)

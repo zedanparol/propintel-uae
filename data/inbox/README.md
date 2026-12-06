@@ -12,6 +12,6 @@ Put files downloaded from Dubai Data (or the DLD open-data portal) here, then ru
   `.not-imported.txt` note saying why (unknown layout, missing part, damaged download, wrong
   source).
 
-Nothing in this folder is committed to git. The full registers are several gigabytes, and
-this folder is inside OneDrive. `DATA_DIR` in `.env` moves the data for host commands only;
+Nothing in this folder is committed to git. The full registers are several gigabytes, so keep
+them out of OneDrive or other synced folders. `DATA_DIR` in `.env` moves the data for host commands only;
 Docker always uses `./data`.

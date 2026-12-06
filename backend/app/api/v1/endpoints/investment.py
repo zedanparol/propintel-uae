@@ -65,6 +65,27 @@ def _warnings(result_dict: dict, req: InvestmentRequest) -> list[str]:
     return w
 
 
+def to_inputs(req: InvestmentRequest) -> InvestmentInputs:
+    """The finance engine's inputs from a request (values only; kinds stay on the request)."""
+    fin = req.financing
+    return InvestmentInputs(
+        purchase_price_aed=req.purchase_price_aed.value,
+        annual_rent_aed=req.annual_rent_aed.value,
+        vacancy_rate=req.vacancy_rate.value,
+        service_charges_aed=req.service_charges_aed.value,
+        maintenance_aed=req.maintenance_aed.value,
+        management_fee_rate=req.management_fee_rate.value,
+        other_expenses_aed=req.other_expenses_aed.value,
+        acquisition_costs_aed=req.acquisition_costs_aed.value,
+        rent_growth_rate=req.rent_growth_rate.value,
+        expense_growth_rate=req.expense_growth_rate.value,
+        appreciation_rate=req.appreciation_rate.value,
+        selling_cost_rate=req.selling_cost_rate.value,
+        holding_years=req.holding_years,
+        financing=FinancingInputs(**fin.model_dump()) if fin else None,
+    )
+
+
 @router.post(
     "/investment/analyse",
     response_model=InvestmentResponse,
@@ -74,26 +95,8 @@ def _warnings(result_dict: dict, req: InvestmentRequest) -> list[str]:
 def analyse_investment(req: InvestmentRequest) -> InvestmentResponse:
     """Deterministic calculation (no AI involved). Every input keeps the evidence kind
     you send (record, estimate or assumption); every output is `calculated`."""
-    fin = req.financing
     try:
-        result = analyse(
-            InvestmentInputs(
-                purchase_price_aed=req.purchase_price_aed.value,
-                annual_rent_aed=req.annual_rent_aed.value,
-                vacancy_rate=req.vacancy_rate.value,
-                service_charges_aed=req.service_charges_aed.value,
-                maintenance_aed=req.maintenance_aed.value,
-                management_fee_rate=req.management_fee_rate.value,
-                other_expenses_aed=req.other_expenses_aed.value,
-                acquisition_costs_aed=req.acquisition_costs_aed.value,
-                rent_growth_rate=req.rent_growth_rate.value,
-                expense_growth_rate=req.expense_growth_rate.value,
-                appreciation_rate=req.appreciation_rate.value,
-                selling_cost_rate=req.selling_cost_rate.value,
-                holding_years=req.holding_years,
-                financing=FinancingInputs(**fin.model_dump()) if fin else None,
-            )
-        )
+        result = analyse(to_inputs(req))
     except InputError as exc:
         raise AppError(str(exc), code="invalid_inputs") from exc
 

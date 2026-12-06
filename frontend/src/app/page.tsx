@@ -35,6 +35,12 @@ async function Content() {
         lede="Enter your own numbers. The PropIntel finance engine calculates yield, cash flow and break-even occupancy, and shows the formula behind each result."
       >
         <YieldCalculator />
+        <a
+          href="/portfolio"
+          className="mt-6 inline-flex h-12 items-center rounded-full border border-line bg-surface px-6 text-[15px] font-[560] text-accent shadow-[var(--shadow-1)] transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97]"
+        >
+          Simulate a whole portfolio
+        </a>
       </Section>
       <Section
         id="analyst"
@@ -57,6 +63,12 @@ async function Content() {
         lede="Open government and open map data only. If a source is missing, the page says so instead of filling the gap."
       >
         <DataFlow dldImported={!data.isDemo} />
+        <a
+          href="/data"
+          className="mt-6 inline-flex h-12 items-center rounded-full border border-line bg-surface px-6 text-[15px] font-[560] text-accent shadow-[var(--shadow-1)] transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97]"
+        >
+          See every data source
+        </a>
       </Section>
     </>
   );
