@@ -1,8 +1,9 @@
 name: Publish website
 
 # Publishes the front end alone to https://zedanparol.github.io/propintel-uae/
-# GitHub Pages has no Python, so the API, the DLD data and the exported building data stay on your
-# own machine. Pages that need them say "API not reachable"; figures shown are labelled Demo data.
+# GitHub Pages has no Python, so the API and the DLD data stay on your own machine. Pages that need
+# them say "API not reachable"; figures shown are labelled Demo data. The 3D map's building data
+# (open data, ODbL) comes from the release named in MAP_DATA_RELEASE and is served as static files.
 on:
   push:
     branches: [main]
@@ -12,6 +13,9 @@ on:
 permissions:
   contents: write
   pages: write
+
+env:
+  MAP_DATA_RELEASE: map-data-2026-11-18
 
 concurrency:
   group: website
@@ -33,8 +37,18 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - name: Drop the development-only building-data route
-        # It reads local files and cannot be exported. Building data is ODbL-derived and not published.
+        # It reads local files and cannot be exported; the static files below replace it.
         run: rm -rf src/app/mapdata
+      - name: Add the 3D map's building data
+        # Open data (ODbL), no DLD records: see the release notes and DATA-LICENCE.md in the zip.
+        run: |
+          gh release download "$MAP_DATA_RELEASE" --repo "$GITHUB_REPOSITORY" --pattern "*.zip" --dir "$RUNNER_TEMP"
+          mkdir -p public/mapdata
+          unzip -q "$RUNNER_TEMP"/*.zip -d public/mapdata
+          test -f public/mapdata/index.json
+          echo "Map data: $(ls public/mapdata/cells | wc -l) cells"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Build the static site
         run: npm run build
         env:

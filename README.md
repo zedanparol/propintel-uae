@@ -217,10 +217,13 @@ Useful backend commands:
 | `propintel ingest …` | Validate and clean one source file into `data/processed` |
 | `propintel train-valuation` | Train and evaluate the valuation model on imported DLD sales |
 
-The 3D map reads tiles generated from the Overture and GHSL files
-(`backend/app/maps/export_buildings.py`). The steps are described in
-[docs/3d-property-map-plan.md](docs/3d-property-map-plan.md). Generated map data is not committed,
-because of its size and the ODbL share-alike terms.
+The 3D map reads building tiles generated from the Overture and GHSL files
+(`backend/app/maps/export_buildings.py`, steps in
+[docs/3d-property-map-plan.md](docs/3d-property-map-plan.md)). To skip that step, download the
+ready-made tiles from the
+[map data release](https://github.com/zedanparol/propintel-uae/releases/tag/map-data-2026-11-18)
+(34 MB, ODbL 1.0) and unzip them into `prototypes/property-map/data/`. The tiles are not committed
+to the repository because of their size.
 
 **Optional AI provider.** The analyst runs offline by default. Set `LLM_PROVIDER=openai` and
 `OPENAI_API_KEY` in `.env` to let a language model write the wording; numbers still come only from

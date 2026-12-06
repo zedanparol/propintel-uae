@@ -7,7 +7,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import { BUILDING_LAYERS, addBuildingLayers, ensureWindowImages, setHighlighted, setSky } from "@/lib/building-style";
-import type { BuildingProps } from "@/lib/map-data";
+import { type BuildingProps, MAP_DATA } from "@/lib/map-data";
 import { BASEMAP, type GeoJSONSource, Map as MapLibre, type MapGeoJSONFeature, type MapLayerMouseEvent } from "@/lib/maplibre";
 import { useEffect, useRef } from "react";
 
@@ -66,13 +66,13 @@ export default function RealCityMap({ onPick, reduced, onStatus }: { onPick: (b:
       setSky(map);
       addBuildingLayers(map, "realistic");
       try {
-        const index = await (await fetch("/mapdata/index.json", { cache: "no-cache" })).json();
+        const index = await (await fetch(`${MAP_DATA}/index.json`, { cache: "no-cache" })).json();
         const d: number = index.cell_deg;
         const cx = Math.floor(CENTER[0] / d);
         const cy = Math.floor(CENTER[1] / d);
         const keys: string[] = [];
         for (let x = cx - 2; x <= cx + 2; x++) for (let y = cy - 2; y <= cy + 2; y++) if (index.cells[`${x}_${y}`]) keys.push(`${x}_${y}`);
-        const parts = await Promise.all(keys.map((k) => fetch(`/mapdata/cells/${k}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null))));
+        const parts = await Promise.all(keys.map((k) => fetch(`${MAP_DATA}/cells/${k}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null))));
         const features = parts.flatMap((p) => p?.features ?? []);
         ensureWindowImages(map, features);
         (map.getSource("buildings") as GeoJSONSource).setData({ type: "FeatureCollection", features });

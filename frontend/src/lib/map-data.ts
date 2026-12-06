@@ -1,8 +1,9 @@
 /* The 3D property map's data: building cells (Overture, ODbL) exported by
    backend/app/maps/export_buildings.py, plus DLD records linked by building name once imported.
-   Served in development by app/mapdata/[...path]/route.ts. */
+   Served locally by app/mapdata/[...path]/route.ts; on GitHub Pages as static files under the
+   site's base path (NEXT_PUBLIC_BASE_PATH, "/propintel-uae" there, empty everywhere else). */
 
-export const MAP_DATA = "/mapdata";
+export const MAP_DATA = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/mapdata`;
 
 export interface MapIndex {
   cell_deg: number;
