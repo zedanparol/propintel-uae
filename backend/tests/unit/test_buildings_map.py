@@ -8,6 +8,7 @@ from pathlib import Path
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
+import pytest
 import shapely
 
 from app.maps.export_buildings import export
@@ -167,7 +168,8 @@ def test_dld_sales_are_linked_by_unique_building_name(tmp_path: Path) -> None:
 
 def test_grid_heights_fill_only_unknown_buildings_and_are_labelled(tmp_path: Path) -> None:
     import numpy as np
-    import rasterio
+
+    rasterio = pytest.importorskip("rasterio", reason="optional maps extra: pip install -e .[maps]")
     from rasterio.transform import from_origin
 
     from app.maps.heights import estimate_unknown_heights

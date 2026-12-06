@@ -27,6 +27,8 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements*.lock
       - run: pip install -r requirements.lock -r requirements-dev.lock
+      # The map height test needs the optional maps extra (GeoTIFF reading).
+      - run: pip install "rasterio==1.5.2"
       - run: ruff check app tests scripts migrations
       - run: ruff format --check app tests scripts migrations
       - run: pytest tests/unit -q
