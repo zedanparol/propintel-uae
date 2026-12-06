@@ -1,4 +1,7 @@
-/* Landing header: wordmark plus section links. It sits over the hero map on a glass bar. */
+/* Landing header: wordmark plus section links. It sits over the hero map on a glass bar. Page links
+   use next/link so they keep the site's base path (GitHub Pages serves it under /propintel-uae). */
+
+import Link from "next/link";
 
 const LINKS = [
   { href: "/explore/map", label: "Property map" },
@@ -21,9 +24,15 @@ export default function SiteHeader() {
         <ul className="flex items-center gap-1 text-[14px] max-sm:hidden">
           {LINKS.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="rounded-full px-3 py-2 text-ink-2 transition-colors duration-150 hover:bg-muted hover:text-ink">
-                {l.label}
-              </a>
+              {l.href.startsWith("/") ? (
+                <Link href={l.href} className="rounded-full px-3 py-2 text-ink-2 transition-colors duration-150 hover:bg-muted hover:text-ink">
+                  {l.label}
+                </Link>
+              ) : (
+                <a href={l.href} className="rounded-full px-3 py-2 text-ink-2 transition-colors duration-150 hover:bg-muted hover:text-ink">
+                  {l.label}
+                </a>
+              )}
             </li>
           ))}
         </ul>

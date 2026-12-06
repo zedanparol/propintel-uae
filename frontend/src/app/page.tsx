@@ -2,6 +2,7 @@
    steps and how the data is made. Community figures come from the API, or the labelled Demo set
    until DLD records are imported. */
 
+import Link from "next/link";
 import { Suspense } from "react";
 
 import Hero from "@/components/hero/hero";
@@ -35,12 +36,12 @@ async function Content() {
         lede="Enter your own numbers. The PropIntel finance engine calculates yield, cash flow and break-even occupancy, and shows the formula behind each result."
       >
         <YieldCalculator />
-        <a
+        <Link
           href="/portfolio"
           className="mt-6 inline-flex h-12 items-center rounded-full border border-line bg-surface px-6 text-[15px] font-[560] text-accent shadow-[var(--shadow-1)] transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97]"
         >
           Simulate a whole portfolio
-        </a>
+        </Link>
       </Section>
       <Section
         id="analyst"
@@ -49,12 +50,12 @@ async function Content() {
         lede="Ask a question about a community and eleven steps run in order. Every number in the answer must come from a tool result: the validator removes any sentence whose numbers it cannot trace."
       >
         <AnalystSteps />
-        <a
+        <Link
           href="/analyst"
           className="mt-6 inline-flex h-12 items-center rounded-full bg-accent px-6 text-[15px] font-[560] text-white shadow-[var(--shadow-1)] transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97]"
         >
           Ask the analyst
-        </a>
+        </Link>
       </Section>
       <Section
         id="data"
@@ -63,12 +64,12 @@ async function Content() {
         lede="Open government and open map data only. If a source is missing, the page says so instead of filling the gap."
       >
         <DataFlow dldImported={!data.isDemo} />
-        <a
+        <Link
           href="/data"
           className="mt-6 inline-flex h-12 items-center rounded-full border border-line bg-surface px-6 text-[15px] font-[560] text-accent shadow-[var(--shadow-1)] transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97]"
         >
           See every data source
-        </a>
+        </Link>
       </Section>
     </>
   );
