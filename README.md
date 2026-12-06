@@ -272,4 +272,9 @@ Department open data.
 
 ## Licence
 
-No licence has been chosen yet. Until one is added, all rights are reserved by the author.
+The code is released under the [MIT License](LICENSE).
+
+The licence covers this repository's code and documentation only. Data you import keeps its own
+terms: DLD and Dubai Data files, Overture, OpenStreetMap, GHSL and World Bank data are licensed by
+their publishers (see [Credits](#credits) and [docs/data-sources.md](docs/data-sources.md)).
+The MIT License does not grant any rights to that data.

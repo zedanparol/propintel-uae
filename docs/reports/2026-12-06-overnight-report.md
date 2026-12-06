@@ -463,4 +463,4 @@ The plan and status are in `docs/phase-4-plan.md`.
   to 2160 px). Market pages shown in the labelled Demo data preview. The PDF report was rendered
   page by page and checked at full size.
 - **README.md** written: purpose, users, use cases, bringing your own data, setup, architecture,
-  limitations, credits. No licence chosen yet.
+  limitations, credits. MIT licence added.
