@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+/* PropIntel UAE tokens. Base: light-3d-design-system references/tokens.css, with the project
+   choices from docs/design-plan.md: Gulf navy as the one accent, --ink-3 darkened to pass AA
+   (#6B7080, 4.7:1 on pearl), and the sand ink for the only sand-coloured text. */
+:root {
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --muted: #f2eee8;
+  --line: rgba(27, 31, 42, 0.08);
+
+  --ink: #1b1f2a;
+  --ink-2: #4a5060;
+  --ink-3: #6b7080;
+
+  --accent: #1e3a5f;
+  --accent-soft: color-mix(in oklab, var(--accent) 12%, white);
+  --sand: #c9a46a;
+  --sand-ink: #8a6a33;
+
+  --ok: #3f8f6b;
+  --warn: #c08a2e;
+  --risk: #b4454f;
+  /* text tones for the signals (the ok and warn fills fail AA as text: design plan 3) */
+  --ok-ink: #2f6e52;
+  --warn-ink: #8a5f14;
+
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(27, 31, 42, 0.06);
+  --glass-blur: 18px;
+  --shadow-1: 0 1px 2px rgba(27, 31, 42, 0.04), 0 8px 30px rgba(27, 31, 42, 0.06);
+  --shadow-2: 0 2px 6px rgba(27, 31, 42, 0.05), 0 20px 60px rgba(27, 31, 42, 0.08);
+
+  --radius-card: 14px;
+  --radius-chip: 999px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-sand: var(--sand);
+  --color-sand-ink: var(--sand-ink);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-risk: var(--risk);
+  --color-ok-ink: var(--ok-ink);
+  --color-warn-ink: var(--warn-ink);
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --radius-card: var(--radius-card);
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  overscroll-behavior: none;
+}
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-1);
+}
+
+/* For reading panels over a busy map: the same glass, more opaque. */
+.glass.glass-solid {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+/* Archivo width axis: wide for display, condensed for long community names. */
+.wdth-display {
+  font-variation-settings: "wdth" 118;
+}
+.wdth-heading {
+  font-variation-settings: "wdth" 108;
+}
+.wdth-condensed {
+  font-variation-settings: "wdth" 80;
+}
+.figures {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 120ms !important;
+  }
+}

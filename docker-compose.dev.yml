@@ -1,0 +1,35 @@
+# Development overrides, layered on docker-compose.yml by the management script:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml ...
+# Differences from the base file: images are built from the "dev" target (test
+# tools included) and the source is bind-mounted so code changes reload live.
+
+services:
+  migrate:
+    image: propintel/api:dev
+    build:
+      target: dev
+    volumes:
+      - ./backend:/app
+      - ./data:/app/data
+      - ./models:/app/models
+
+  api:
+    image: propintel/api:dev
+    build:
+      target: dev
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/app"]
+    environment:
+      APP_ENV: development
+    volumes:
+      - ./backend:/app
+      - ./data:/app/data
+      - ./models:/app/models
+
+  cli:
+    image: propintel/api:dev
+    build:
+      target: dev
+    volumes:
+      - ./backend:/app
+      - ./data:/app/data
+      - ./models:/app/models

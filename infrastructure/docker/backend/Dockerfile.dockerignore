@@ -1,0 +1,14 @@
+# Build context is the repository root; send only what the API image needs.
+*
+!backend/requirements.lock
+!backend/requirements-dev.lock
+!backend/alembic.ini
+!backend/migrations/**
+!backend/app/**
+!backend/tests/**
+!backend/pyproject.toml
+!backend/README.md
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache

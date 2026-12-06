@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PropIntel UAE · 3D property map (prototype)</title>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="map" role="application" aria-label="3D map of Dubai buildings"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <span>PropIntel <em>UAE</em></span>
+        <span class="tag">3D property map · prototype</span>
+      </div>
+      <div class="search" role="search">
+        <label for="q" class="sr-only">Search buildings by name</label>
+        <input id="q" type="search" autocomplete="off" placeholder="Search a building (e.g. Marina Tower)" />
+        <ul id="results" role="listbox" aria-label="Matching buildings" hidden></ul>
+      </div>
+      <label class="demo-toggle">
+        <input id="demo" type="checkbox" />
+        <span>Demo data</span>
+      </label>
+    </header>
+
+    <aside id="panel" class="panel" aria-live="polite" hidden>
+      <button id="close" class="close" aria-label="Close building details">×</button>
+      <div id="panel-body"></div>
+    </aside>
+
+    <section class="legend" aria-label="Legend">
+      <h2>Building height</h2>
+      <ul>
+        <li><i class="sw published"></i>Published height</li>
+        <li><i class="sw estimated"></i>Estimated from floors (× 3.2 m)</li>
+        <li><i class="sw grid"></i>Estimated from 100 m grid (GHSL 2018)</li>
+        <li><i class="sw unknown"></i>Height unknown (drawn at 6 m)</li>
+        <li><i class="sw records"></i>Has official DLD records</li>
+      </ul>
+      <p id="status" class="status">Loading…</p>
+    </section>
+
+    <footer class="credits" id="credits"></footer>
+
+    <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

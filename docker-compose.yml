@@ -1,0 +1,144 @@
+# PropIntel UAE: Docker Compose, base file.
+#
+# Everything belongs to one Compose project named "propintel", so Docker Desktop
+# groups every container, the network and the volume under that name. Containers,
+# images, the network and the volume all carry the "propintel" prefix and a
+# com.propintel.role label (data | app | job | tool) for filtering:
+#   docker ps --filter label=com.propintel.role=app
+#
+# Profiles keep the stack modular:
+#   (none)   db                      always available
+#   app      migrate -> api, web     the application
+#   jobs     cli, scheduler          one-off pipeline/training commands, scheduled ingestion
+#   tools    adminer                 optional database browser
+#
+# Use the management script instead of typing these by hand:
+#   Windows:      ./scripts/dev.ps1 help
+#   macOS/Linux:  make help
+# Layout and conventions: infrastructure/docker/README.md
+
+name: propintel
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-backend: &backend
+  image: propintel/api:${PROPINTEL_IMAGE_TAG:-local}
+  build:
+    context: .
+    dockerfile: infrastructure/docker/backend/Dockerfile
+    target: prod
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-propintel}:${POSTGRES_PASSWORD:-propintel}@db:5432/${POSTGRES_DB:-propintel}
+    DATA_DIR: /app/data
+    MODEL_DIR: /app/models/artifacts
+  volumes:
+    - ./data:/app/data
+    - ./models:/app/models
+  networks: [propintel]
+  logging: *default-logging
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgis/postgis:17-3.7
+    container_name: propintel-db
+    labels:
+      com.propintel.role: data
+      com.propintel.description: "PostgreSQL 17 with PostGIS 3.7"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-propintel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-propintel}
+      POSTGRES_DB: ${POSTGRES_DB:-propintel}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/docker/db/initdb:/docker-entrypoint-initdb.d:ro
+      - ./backups:/backups
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+    restart: unless-stopped
+    networks: [propintel]
+    logging: *default-logging
+
+  migrate:
+    <<: *backend
+    container_name: propintel-migrate
+    profiles: [app, jobs]
+    labels:
+      com.propintel.role: job
+      com.propintel.description: "Applies Alembic migrations, then exits"
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+
+  api:
+    <<: *backend
+    container_name: propintel-api
+    profiles: [app]
+    labels:
+      com.propintel.role: app
+      com.propintel.description: "FastAPI service (OpenAPI docs at /api/docs)"
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4).status == 200 else 1)"]
+      interval: 15s
+      timeout: 6s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  cli:
+    <<: *backend
+    container_name: propintel-cli
+    profiles: [jobs]
+    labels:
+      com.propintel.role: job
+      com.propintel.description: "One-off commands: docker compose run --rm cli <command>"
+    entrypoint: ["python", "-m", "app.cli"]
+    command: ["--help"]
+    restart: "no"
+
+  adminer:
+    image: adminer:6
+    container_name: propintel-adminer
+    profiles: [tools]
+    labels:
+      com.propintel.role: tool
+      com.propintel.description: "Database browser (server: db)"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8081}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [propintel]
+    logging: *default-logging
+
+networks:
+  propintel:
+    name: propintel-net
+
+volumes:
+  pgdata:
+    name: propintel-pgdata

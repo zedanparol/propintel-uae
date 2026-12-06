@@ -1,0 +1,64 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.pnpm-store/
+
+# Test and audit output
+playwright-report/
+test-results/
+blob-report/
+.lighthouseci/
+
+# Data: raw and processed datasets are never committed (licences, size).
+data/raw/*
+data/processed/*
+!data/raw/README.md
+!data/processed/README.md
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Model artifacts are reproducible from the training script.
+models/artifacts/*
+!models/artifacts/README.md
+!models/artifacts/.gitkeep
+
+# Database dumps
+backups/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+data/inbox/*
+!data/inbox/README.md
+
+# Temporary files of chunked ingestion runs
+data/tmp/
+
+# Generated map data (ODbL buildings, DLD-derived records): rebuilt by backend/app/maps/export_buildings.py
+prototypes/property-map/data/
+
+# AI analyst history (may hold users' questions)
+data/analyses/

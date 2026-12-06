@@ -1,0 +1,11 @@
+# Generated from pyproject.toml by pip's resolver (Python 3.12). Do not edit by hand.
+# Dev-only additions on top of requirements.lock
+coverage==7.18.0
+hypothesis==6.170.27
+iniconfig==2.3.1
+pluggy==1.7.0
+pygments==2.21.0
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.6
+sortedcontainers==2.4.0

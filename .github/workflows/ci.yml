@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-unit:
+    name: Backend lint and unit tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.lock
+      - run: pip install -r requirements.lock -r requirements-dev.lock
+      - run: ruff check app tests scripts migrations
+      - run: ruff format --check app tests scripts migrations
+      - run: pytest tests/unit -q
+
+  backend-integration:
+    name: Migrations and integration tests (PostGIS)
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:17-3.7
+        env:
+          POSTGRES_USER: propintel
+          POSTGRES_PASSWORD: propintel
+          POSTGRES_DB: propintel
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U propintel -d propintel"
+          --health-interval 5s --health-timeout 5s --health-retries 24
+    env:
+      DATABASE_URL: postgresql+psycopg://propintel:propintel@localhost:5432/propintel
+      APP_ENV: test
+      REQUIRE_DB: "1"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.lock
+      - run: pip install -r requirements.lock -r requirements-dev.lock
+      - name: Apply migrations
+        run: alembic upgrade head
+      - name: Models and migrations agree
+        run: alembic check
+      - name: Migrations are reversible
+        run: alembic downgrade base && alembic upgrade head
+      - run: pytest tests -m integration -q
+
+  docker:
+    name: Docker files build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Compose files are valid
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.yml config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.dev.yml config --quiet
+      - name: Build the API production image
+        run: docker build -f infrastructure/docker/backend/Dockerfile --target prod -t propintel/api:ci .
