@@ -57,6 +57,7 @@ dev = [
   "pytest-cov>=5.0",
   "ruff>=0.6",
   "hypothesis>=6.100",
+  "pypdf>=5.0",  # reads generated PDF reports in tests
 ]
 
 [project.scripts]
