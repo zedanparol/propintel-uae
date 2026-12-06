@@ -4,7 +4,8 @@
 
 import { setWorkerUrl } from "maplibre-gl";
 
-setWorkerUrl("/vendor/maplibre-gl-worker.mjs");
+// NEXT_PUBLIC_BASE_PATH is "/propintel-uae" on GitHub Pages and empty everywhere else.
+setWorkerUrl(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/vendor/maplibre-gl-worker.mjs`);
 
 export * from "maplibre-gl";
 

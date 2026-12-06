@@ -1,0 +1,61 @@
+name: Publish website
+
+# Publishes the front end alone to https://zedanparol.github.io/propintel-uae/
+# GitHub Pages has no Python, so the API, the DLD data and the exported building data stay on your
+# own machine. Pages that need them say "API not reachable"; figures shown are labelled Demo data.
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: website
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Drop the development-only building-data route
+        # It reads local files and cannot be exported. Building data is ODbL-derived and not published.
+        run: rm -rf src/app/mapdata
+      - name: Build the static site
+        run: npm run build
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_PUBLIC_BASE_PATH: /propintel-uae
+          # A host that never resolves, so visitors' browsers do not try localhost:8000.
+          NEXT_PUBLIC_API_URL: https://api.invalid
+          NEXT_TELEMETRY_DISABLED: "1"
+      - name: Publish to the gh-pages branch
+        run: |
+          cd out
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Publish ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Ask GitHub Pages to rebuild
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
